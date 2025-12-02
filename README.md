@@ -6,6 +6,23 @@ Publish files to the web instantly with a single command.
 
 I use coding agents to create interactive HTML pages instead of static markdown docs. When you can just say "make me a visualization of this data" and get a working HTML page, you need a fast way to share it. This tool lets me go from local file to public URL in one command.
 
+## Alternatives
+
+| Tool | Pros | Cons |
+|------|------|------|
+| [Surge.sh](https://surge.sh) | Free, easy, custom domains | Don't own infra, account required |
+| [Vercel CLI](https://vercel.com) | Great DX, preview URLs | Opinionated, expects frameworks |
+| [Netlify CLI](https://netlify.com) | Feature-rich | Overkill for single files |
+| [Cloudflare Pages](https://pages.cloudflare.com) | Fast CDN | Requires git/project setup |
+| GitHub Pages | Free | Requires repo + git push |
+
+**Why easy-publish?**
+- You own the infrastructure (your R2 bucket, your rules)
+- No account signup/login each time
+- No git workflow or project structure required
+- Files stay up forever (no expiring preview URLs)
+- Single file → single URL, nothing else
+
 ```bash
 publish index.html
 # https://your-bucket.r2.dev/index-a1b2c3d4.html
