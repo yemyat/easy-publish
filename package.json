@@ -1,0 +1,31 @@
+{
+  "name": "easy-publish",
+  "version": "1.0.0",
+  "description": "Publish files to the web instantly with a single command",
+  "author": "Ye Myat Min",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yemyat/easy-publish"
+  },
+  "keywords": ["cli", "publish", "cloudflare", "r2", "static-hosting"],
+  "module": "index.ts",
+  "type": "module",
+  "bin": {
+    "publish": "./publish"
+  },
+  "scripts": {
+    "build": "bun build ./index.ts --compile --outfile publish"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/mime-types": "^2.1.4"
+  },
+  "peerDependencies": {
+    "typescript": "^5.0.0"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.940.0",
+    "mime-types": "^3.0.2"
+  }
+}
