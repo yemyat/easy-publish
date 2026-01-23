@@ -1,14 +1,20 @@
 {
   "name": "easy-publish",
-  "version": "1.0.0",
-  "description": "Publish files to the web instantly with a single command",
+  "version": "0.1.0",
+  "description": "Publish files to the web instantly with a single command using Coudflare R2",
   "author": "Ye Myat Min",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/yemyat/easy-publish"
   },
-  "keywords": ["cli", "publish", "cloudflare", "r2", "static-hosting"],
+  "keywords": [
+    "cli",
+    "publish",
+    "cloudflare",
+    "r2",
+    "static-hosting"
+  ],
   "type": "module",
   "bin": {
     "easy-publish": "./dist/index.js"
