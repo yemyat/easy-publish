@@ -313,6 +313,49 @@
       font-size: 0.9rem;
     }
 
+    .skill-section {
+      text-align: center;
+      margin: 4rem 0;
+      padding: 3rem 2rem;
+      background: var(--cyan);
+      border: 6px solid var(--black);
+      box-shadow: 12px 12px 0 var(--black);
+      transform: rotate(1deg);
+    }
+
+    .skill-title {
+      font-family: 'Dela Gothic One', cursive;
+      font-size: clamp(1.8rem, 5vw, 2.5rem);
+      margin-bottom: 1rem;
+    }
+
+    .skill-desc {
+      font-size: 1rem;
+      margin-bottom: 1.5rem;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .skill-code {
+      background: var(--black);
+      color: var(--yellow);
+      padding: 1rem 2rem;
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(0.9rem, 2vw, 1.2rem);
+      display: inline-block;
+      border: 4px solid var(--black);
+      box-shadow: 6px 6px 0 var(--pink);
+      transform: rotate(-1deg);
+    }
+
+    .skill-example {
+      margin-top: 1.5rem;
+      font-size: 0.95rem;
+      font-style: italic;
+      color: var(--black);
+    }
+
     .why-section {
       margin: 4rem 0;
     }
@@ -471,6 +514,13 @@
       <h2 class="install-title">Get Started</h2>
       <code class="install-code">npx voop yourfile.html</code>
       <p class="install-note">First run walks you through setup. Takes 2 minutes.</p>
+    </section>
+
+    <section class="skill-section">
+      <h2 class="skill-title">AI Agent Skill</h2>
+      <p class="skill-desc">Let your AI coding agent upload files for you. Works with Claude, Cursor, and other AI tools.</p>
+      <code class="skill-code">npx add-skill yemyat/voop</code>
+      <p class="skill-example">"Hey, upload this chart to the web" — and it just works.</p>
     </section>
 
     <section class="why-section">
