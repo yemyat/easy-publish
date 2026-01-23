@@ -45,43 +45,37 @@ sudo mv publish /usr/local/bin/
 
 ## Setup
 
-### 1. Create Cloudflare R2 Bucket
-
-1. Go to [Cloudflare Dashboard](https://dash.cloudflare.com) → R2 Object Storage
-2. Create a bucket (e.g., `publish`)
-3. Go to bucket **Settings** → **Public Access** → **Allow Access**
-4. Copy the public URL (e.g., `https://pub-xxx.r2.dev`)
-
-### 2. Create API Token
-
-1. In R2, click **Manage R2 API Tokens**
-2. Create a token with **Object Read & Write** permissions
-3. Save the Access Key ID and Secret Access Key
-
-### 3. Configure
+On first run, you'll be guided through an interactive setup wizard:
 
 ```bash
-publish --configure
+publish myfile.html
+# No configuration found. Let's set things up first.
+# → Prompts for credentials...
+# → Tests connection...
+# → Proceeds to upload
 ```
 
-This opens your config file in `$EDITOR`. Fill in your credentials:
+Before running, you'll need:
 
-```json
-{
-  "accountId": "your-cloudflare-account-id",
-  "accessKeyId": "your-r2-access-key",
-  "secretAccessKey": "your-r2-secret",
-  "bucketName": "publish",
-  "publicUrl": "https://pub-xxx.r2.dev"
-}
-```
+1. **Create R2 Bucket**: [Cloudflare Dashboard](https://dash.cloudflare.com) → R2 → Create bucket → Enable public access
+2. **Create API Token**: R2 → Manage R2 API Tokens → Create with Object Read & Write permissions
+
+The wizard will ask for:
+- Cloudflare Account ID
+- R2 Access Key ID
+- R2 Secret Access Key
+- Bucket name
+- Public URL (e.g., `https://pub-xxx.r2.dev`)
+
+Config is stored at `~/.config/easy-publish/config.json`.
 
 ## Usage
 
 ```bash
-publish mypage.html
-publish photo.png
-publish document.pdf
+publish mypage.html      # Upload a file
+publish --setup          # Reconfigure credentials
+publish --test           # Test R2 connection
+publish --help           # Show help
 ```
 
 Each file gets a unique URL with a random suffix to avoid conflicts.
