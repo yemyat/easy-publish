@@ -1,10 +1,10 @@
 #!/usr/bin/env bun
-import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
+import { S3Client, PutObjectCommand, HeadBucketCommand } from "@aws-sdk/client-s3";
 import { lookup } from "mime-types";
 import { existsSync, readFileSync, mkdirSync, writeFileSync } from "fs";
 import { basename, extname } from "path";
 import { randomBytes } from "crypto";
-import { spawnSync } from "child_process";
+import * as p from "@clack/prompts";
 
 const CONFIG_PATH = `${process.env.HOME}/.config/easy-publish/config.json`;
 
@@ -16,59 +16,36 @@ interface Config {
   publicUrl: string;
 }
 
-const DEFAULT_CONFIG: Config = {
-  accountId: "YOUR_CLOUDFLARE_ACCOUNT_ID",
-  accessKeyId: "YOUR_R2_ACCESS_KEY_ID",
-  secretAccessKey: "YOUR_R2_SECRET_ACCESS_KEY",
-  bucketName: "YOUR_BUCKET_NAME",
-  publicUrl: "https://pub-xxx.r2.dev",
-};
-
 function loadConfig(): Config | null {
   if (!existsSync(CONFIG_PATH)) {
     return null;
   }
-  return JSON.parse(readFileSync(CONFIG_PATH, "utf-8"));
+  try {
+    return JSON.parse(readFileSync(CONFIG_PATH, "utf-8"));
+  } catch {
+    return null;
+  }
 }
 
-function ensureConfigExists() {
+function isConfigValid(config: Config | null): config is Config {
+  if (!config) return false;
+  return !!(
+    config.accountId &&
+    config.accessKeyId &&
+    config.secretAccessKey &&
+    config.bucketName &&
+    config.publicUrl
+  );
+}
+
+function saveConfig(config: Config) {
   const dir = CONFIG_PATH.replace("/config.json", "");
   mkdirSync(dir, { recursive: true });
-  if (!existsSync(CONFIG_PATH)) {
-    writeFileSync(CONFIG_PATH, JSON.stringify(DEFAULT_CONFIG, null, 2));
-  }
+  writeFileSync(CONFIG_PATH, JSON.stringify(config, null, 2));
 }
 
-async function configure() {
-  ensureConfigExists();
-  
-  const editorEnv = process.env.EDITOR || process.env.VISUAL || "vim";
-  const [editor, ...editorArgs] = editorEnv.split(/\s+/);
-  
-  console.log(`Opening config in ${editorEnv}...`);
-  console.log(`\nSetup instructions:`);
-  console.log(`1. Go to https://dash.cloudflare.com → R2 Object Storage`);
-  console.log(`2. Create a bucket and enable public access`);
-  console.log(`3. Create an API token in R2 → Manage R2 API Tokens\n`);
-  
-  spawnSync(editor, [...editorArgs, CONFIG_PATH], { stdio: "inherit" });
-  
-  console.log(`Config saved to ${CONFIG_PATH}`);
-}
-
-async function publish(filePath: string) {
-  const config = loadConfig();
-  if (!config) {
-    console.error("❌ Not configured. Run: publish --configure");
-    process.exit(1);
-  }
-
-  if (!existsSync(filePath)) {
-    console.error(`❌ File not found: ${filePath}`);
-    process.exit(1);
-  }
-
-  const client = new S3Client({
+function createS3Client(config: Config): S3Client {
+  return new S3Client({
     region: "auto",
     endpoint: `https://${config.accountId}.r2.cloudflarestorage.com`,
     credentials: {
@@ -76,6 +53,123 @@ async function publish(filePath: string) {
       secretAccessKey: config.secretAccessKey,
     },
   });
+}
+
+async function testConnection(config: Config): Promise<boolean> {
+  const spinner = p.spinner();
+  spinner.start("Testing connection to R2...");
+
+  try {
+    const client = createS3Client(config);
+    await client.send(new HeadBucketCommand({ Bucket: config.bucketName }));
+    spinner.stop("Connection successful!");
+    return true;
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Unknown error";
+    spinner.stop(`Connection failed: ${message}`);
+    return false;
+  }
+}
+
+async function setup(existingConfig?: Config | null): Promise<Config | null> {
+  p.intro("Easy Publish Setup");
+
+  p.note(
+    `Before continuing, you'll need:\n` +
+    `1. A Cloudflare account with R2 enabled\n` +
+    `2. An R2 bucket with public access enabled\n` +
+    `3. An R2 API token (create at R2 → Manage R2 API Tokens)\n\n` +
+    `Dashboard: https://dash.cloudflare.com → R2 Object Storage`,
+    "Prerequisites"
+  );
+
+  const result = await p.group(
+    {
+      accountId: () =>
+        p.text({
+          message: "Cloudflare Account ID",
+          placeholder: "e.g., 1a2b3c4d5e6f7g8h9i0j",
+          initialValue: existingConfig?.accountId || "",
+          validate: (v) => (!v ? "Account ID is required" : undefined),
+        }),
+      accessKeyId: () =>
+        p.text({
+          message: "R2 Access Key ID",
+          placeholder: "e.g., abc123def456...",
+          initialValue: existingConfig?.accessKeyId || "",
+          validate: (v) => (!v ? "Access Key ID is required" : undefined),
+        }),
+      secretAccessKey: () =>
+        p.password({
+          message: "R2 Secret Access Key",
+          validate: (v) => (!v && !existingConfig?.secretAccessKey ? "Secret Access Key is required" : undefined),
+        }),
+      bucketName: () =>
+        p.text({
+          message: "R2 Bucket Name",
+          placeholder: "e.g., my-public-files",
+          initialValue: existingConfig?.bucketName || "",
+          validate: (v) => (!v ? "Bucket name is required" : undefined),
+        }),
+      publicUrl: () =>
+        p.text({
+          message: "Public URL (your bucket's public domain)",
+          placeholder: "e.g., https://pub-xxx.r2.dev",
+          initialValue: existingConfig?.publicUrl || "",
+          validate: (v) => {
+            if (!v) return "Public URL is required";
+            if (!v.startsWith("http")) return "URL must start with http:// or https://";
+            return undefined;
+          },
+        }),
+    },
+    {
+      onCancel: () => {
+        p.cancel("Setup cancelled.");
+        return process.exit(0);
+      },
+    }
+  );
+
+  const config: Config = {
+    accountId: result.accountId,
+    accessKeyId: result.accessKeyId,
+    secretAccessKey: result.secretAccessKey || existingConfig?.secretAccessKey || "",
+    bucketName: result.bucketName,
+    publicUrl: result.publicUrl,
+  };
+
+  saveConfig(config);
+
+  console.log("");
+  const success = await testConnection(config);
+  
+  if (!success) {
+    p.log.warning("Setup saved but connection test failed. Run 'publish --setup' to reconfigure.");
+  }
+
+  p.outro(`Config saved to ${CONFIG_PATH}`);
+  return config;
+}
+
+async function publish(filePath: string) {
+  let config = loadConfig();
+  
+  if (!isConfigValid(config)) {
+    console.log("No configuration found. Let's set things up first.\n");
+    config = await setup(config);
+    if (!config) {
+      process.exit(1);
+    }
+    console.log("\nProceeding to upload...\n");
+  }
+
+  if (!existsSync(filePath)) {
+    console.error(`File not found: ${filePath}`);
+    process.exit(1);
+  }
+
+  const client = createS3Client(config);
 
   const fileContent = readFileSync(filePath);
   const ext = extname(filePath);
@@ -108,25 +202,48 @@ async function publish(filePath: string) {
 
 const args = process.argv.slice(2);
 
-if (args.length === 0 || args[0] === "--help" || args[0] === "-h") {
+if (args.length === 0 || args[0] === "--help" || args[0] === "-h" || args[0] === "help") {
   console.log(`
-📤 Easy Publish - Publish files to the web instantly
+Easy Publish - Upload files to the web instantly
 
-Usage:
-  publish <file>        Upload a file and get a public URL
-  publish --configure   Set up your Cloudflare R2 credentials
-  publish --help        Show this help
+USAGE
+  publish <file>      Upload a file and get a public URL
+  publish --setup     Configure or reconfigure credentials
+  publish --test      Test connection to R2
+  publish --help      Show this help
 
-Examples:
-  publish index.html
-  publish photo.png
+EXAMPLES
+  publish screenshot.png
   publish document.pdf
+  publish index.html
+
+SETUP
+  On first run, you'll be guided through an interactive setup.
+  Your credentials are stored at: ~/.config/easy-publish/config.json
+
+  To reconfigure at any time, run: publish --setup
+
+REQUIREMENTS
+  - Cloudflare account with R2 Object Storage
+  - R2 bucket with public access enabled
+  - R2 API token (Access Key ID + Secret Access Key)
+
+  Create these at: https://dash.cloudflare.com → R2 Object Storage
 `);
   process.exit(0);
 }
 
-if (args[0] === "--configure") {
-  await configure();
+if (args[0] === "--setup" || args[0] === "setup") {
+  const existingConfig = loadConfig();
+  await setup(existingConfig);
+} else if (args[0] === "--test" || args[0] === "test") {
+  const config = loadConfig();
+  if (!isConfigValid(config)) {
+    console.error("Not configured. Run: publish --setup");
+    process.exit(1);
+  }
+  const success = await testConnection(config);
+  process.exit(success ? 0 : 1);
 } else {
   await publish(args[0]);
 }
