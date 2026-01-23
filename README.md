@@ -51,6 +51,14 @@ npm install -g voop
 bun install -g voop
 ```
 
+## AI Agent Skill
+
+Install the voop skill so AI agents can use voop automatically when you ask to upload files:
+
+```bash
+npx add-skill yemyat/voop
+```
+
 ## Setup
 
 On first run, you'll be guided through an interactive setup wizard:
