@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>voop - Upload files to the web instantly</title>
+  <meta name="description" content="Single command to publish any file to the web. No git, no frameworks, no nonsense.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pink: #FF6B9D;
+      --yellow: #FFE156;
+      --cyan: #00D4FF;
+      --green: #7FFF00;
+      --orange: #FF6B35;
+      --purple: #9B5DE5;
+      --black: #1a1a1a;
+      --white: #FFFEF5;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Space Mono', monospace;
+      background: var(--white);
+      color: var(--black);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .memphis-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .shape {
+      position: absolute;
+      border: 4px solid var(--black);
+    }
+
+    .triangle-1 {
+      width: 0;
+      height: 0;
+      border-left: 60px solid transparent;
+      border-right: 60px solid transparent;
+      border-bottom: 100px solid var(--pink);
+      border-top: none;
+      top: 10%;
+      left: 5%;
+      transform: rotate(15deg);
+    }
+
+    .circle-1 {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: var(--yellow);
+      top: 15%;
+      right: 10%;
+    }
+
+    .squiggle-1 {
+      top: 30%;
+      left: 2%;
+      width: 120px;
+      height: 40px;
+      border: none;
+    }
+
+    .squiggle-1::before {
+      content: '∿∿∿';
+      font-size: 48px;
+      color: var(--cyan);
+      font-weight: bold;
+    }
+
+    .zigzag-1 {
+      top: 50%;
+      right: 5%;
+      width: 100px;
+      height: 60px;
+      border: none;
+    }
+
+    .zigzag-1::before {
+      content: '⚡';
+      font-size: 64px;
+      color: var(--orange);
+    }
+
+    .circle-2 {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--green);
+      bottom: 20%;
+      left: 8%;
+    }
+
+    .dots-1 {
+      bottom: 30%;
+      right: 15%;
+      width: 80px;
+      height: 80px;
+      border: none;
+      background: radial-gradient(var(--purple) 20%, transparent 20%);
+      background-size: 20px 20px;
+    }
+
+    .triangle-2 {
+      width: 0;
+      height: 0;
+      border-left: 40px solid transparent;
+      border-right: 40px solid transparent;
+      border-bottom: 70px solid var(--cyan);
+      border-top: none;
+      bottom: 10%;
+      right: 25%;
+      transform: rotate(-20deg);
+    }
+
+    .cross-1 {
+      top: 60%;
+      left: 15%;
+      width: 40px;
+      height: 40px;
+      border: none;
+    }
+
+    .cross-1::before {
+      content: '✕';
+      font-size: 48px;
+      color: var(--pink);
+      font-weight: bold;
+    }
+
+    .main {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 3rem 2rem;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 4rem 0;
+    }
+
+    .logo {
+      font-family: 'Dela Gothic One', cursive;
+      font-size: clamp(4rem, 15vw, 10rem);
+      color: var(--black);
+      text-shadow: 8px 8px 0 var(--pink), 16px 16px 0 var(--yellow);
+      letter-spacing: -0.05em;
+      margin-bottom: 1rem;
+    }
+
+    .tagline {
+      font-size: clamp(1.2rem, 3vw, 1.8rem);
+      font-weight: 700;
+      background: var(--yellow);
+      display: inline-block;
+      padding: 0.5rem 1.5rem;
+      border: 4px solid var(--black);
+      transform: rotate(-2deg);
+      box-shadow: 6px 6px 0 var(--black);
+    }
+
+    .demo-section {
+      margin: 4rem 0;
+      position: relative;
+    }
+
+    .terminal {
+      background: var(--black);
+      color: var(--green);
+      border: 6px solid var(--black);
+      border-radius: 12px;
+      padding: 2rem;
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(0.9rem, 2vw, 1.2rem);
+      box-shadow: 12px 12px 0 var(--cyan);
+      position: relative;
+    }
+
+    .terminal::before {
+      content: '● ● ●';
+      position: absolute;
+      top: 0.8rem;
+      left: 1rem;
+      color: var(--pink);
+      letter-spacing: 0.3rem;
+    }
+
+    .terminal-content {
+      margin-top: 1.5rem;
+    }
+
+    .prompt {
+      color: var(--cyan);
+    }
+
+    .command {
+      color: var(--white);
+    }
+
+    .output {
+      color: var(--yellow);
+      margin-top: 0.5rem;
+    }
+
+    .copied {
+      color: var(--pink);
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      margin: 4rem 0;
+    }
+
+    .feature-card {
+      background: var(--white);
+      border: 5px solid var(--black);
+      padding: 2rem;
+      position: relative;
+      transition: transform 0.2s ease;
+    }
+
+    .feature-card:nth-child(1) {
+      box-shadow: 8px 8px 0 var(--pink);
+    }
+
+    .feature-card:nth-child(2) {
+      box-shadow: 8px 8px 0 var(--yellow);
+      transform: rotate(1deg);
+    }
+
+    .feature-card:nth-child(3) {
+      box-shadow: 8px 8px 0 var(--cyan);
+      transform: rotate(-1deg);
+    }
+
+    .feature-card:nth-child(4) {
+      box-shadow: 8px 8px 0 var(--green);
+    }
+
+    .feature-card:hover {
+      transform: translate(-4px, -4px) rotate(0deg);
+    }
+
+    .feature-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    .feature-title {
+      font-family: 'Dela Gothic One', cursive;
+      font-size: 1.3rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .feature-desc {
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .install-section {
+      text-align: center;
+      margin: 4rem 0;
+      padding: 3rem 2rem;
+      background: var(--yellow);
+      border: 6px solid var(--black);
+      box-shadow: 12px 12px 0 var(--black);
+      transform: rotate(-1deg);
+    }
+
+    .install-title {
+      font-family: 'Dela Gothic One', cursive;
+      font-size: clamp(1.8rem, 5vw, 2.5rem);
+      margin-bottom: 1.5rem;
+    }
+
+    .install-code {
+      background: var(--black);
+      color: var(--green);
+      padding: 1rem 2rem;
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(1rem, 2.5vw, 1.4rem);
+      display: inline-block;
+      border: 4px solid var(--black);
+      box-shadow: 6px 6px 0 var(--pink);
+      transform: rotate(1deg);
+    }
+
+    .install-note {
+      margin-top: 1.5rem;
+      font-size: 0.9rem;
+    }
+
+    .why-section {
+      margin: 4rem 0;
+    }
+
+    .why-title {
+      font-family: 'Dela Gothic One', cursive;
+      font-size: clamp(2rem, 5vw, 3rem);
+      text-align: center;
+      margin-bottom: 2rem;
+      position: relative;
+      display: inline-block;
+      width: 100%;
+    }
+
+    .why-title::after {
+      content: '?!';
+      color: var(--pink);
+    }
+
+    .comparison-grid {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .comparison-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem;
+      border: 3px solid var(--black);
+      background: var(--white);
+    }
+
+    .comparison-item.bad {
+      box-shadow: 4px 4px 0 var(--orange);
+    }
+
+    .comparison-item.good {
+      box-shadow: 4px 4px 0 var(--green);
+      background: var(--green);
+    }
+
+    .comparison-icon {
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 3rem 0;
+      margin-top: 4rem;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-link {
+      color: var(--black);
+      text-decoration: none;
+      font-weight: 700;
+      padding: 0.5rem 1rem;
+      border: 3px solid var(--black);
+      background: var(--white);
+      transition: all 0.2s ease;
+    }
+
+    .footer-link:hover {
+      background: var(--pink);
+      transform: translate(-2px, -2px);
+      box-shadow: 4px 4px 0 var(--black);
+    }
+
+    .made-with {
+      margin-top: 2rem;
+      font-size: 0.9rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .feature-card,
+      .footer-link {
+        transition: none;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .shape {
+        transform: scale(0.6);
+      }
+
+      .main {
+        padding: 2rem 1rem;
+      }
+
+      .terminal {
+        padding: 1.5rem 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="memphis-bg">
+    <div class="shape triangle-1"></div>
+    <div class="shape circle-1"></div>
+    <div class="shape squiggle-1"></div>
+    <div class="shape zigzag-1"></div>
+    <div class="shape circle-2"></div>
+    <div class="shape dots-1"></div>
+    <div class="shape triangle-2"></div>
+    <div class="shape cross-1"></div>
+  </div>
+
+  <main class="main">
+    <section class="hero">
+      <h1 class="logo">voop</h1>
+      <p class="tagline">Upload files to the web instantly</p>
+    </section>
+
+    <section class="demo-section">
+      <div class="terminal">
+        <div class="terminal-content">
+          <div><span class="prompt">$</span> <span class="command">voop chart.html</span></div>
+          <div class="output">https://pub.r2.dev/chart-a1b2c3d4.html</div>
+          <div class="copied">(copied)</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="features">
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3 class="feature-title">One Command</h3>
+        <p class="feature-desc">No git. No frameworks. No build steps. Just voop and you're done.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🏠</div>
+        <h3 class="feature-title">Your Infrastructure</h3>
+        <p class="feature-desc">Uses your Cloudflare R2 bucket. You own it, you control it.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">♾️</div>
+        <h3 class="feature-title">Forever URLs</h3>
+        <p class="feature-desc">No expiring preview links. Your files stay up as long as you want.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📋</div>
+        <h3 class="feature-title">Auto-Copied</h3>
+        <p class="feature-desc">URL goes straight to your clipboard. Share immediately.</p>
+      </div>
+    </section>
+
+    <section class="install-section">
+      <h2 class="install-title">Get Started</h2>
+      <code class="install-code">npx voop yourfile.html</code>
+      <p class="install-note">First run walks you through setup. Takes 2 minutes.</p>
+    </section>
+
+    <section class="why-section">
+      <h2 class="why-title">Why voop</h2>
+      <div class="comparison-grid">
+        <div class="comparison-item bad">
+          <span class="comparison-icon">❌</span>
+          <span>git add, commit, push, wait for deploy...</span>
+        </div>
+        <div class="comparison-item bad">
+          <span class="comparison-icon">❌</span>
+          <span>Sign up, verify email, create project, configure...</span>
+        </div>
+        <div class="comparison-item bad">
+          <span class="comparison-icon">❌</span>
+          <span>Preview URL expires in 24 hours</span>
+        </div>
+        <div class="comparison-item good">
+          <span class="comparison-icon">✓</span>
+          <span>voop file.html → done</span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-links">
+        <a href="https://github.com/yemyat/voop" class="footer-link">GitHub</a>
+        <a href="https://www.npmjs.com/package/voop" class="footer-link">npm</a>
+      </div>
+      <p class="made-with">MIT License</p>
+    </footer>
+  </main>
+</body>
+</html>
