@@ -1,9 +1,10 @@
-#!/usr/bin/env bun
+#!/usr/bin/env node
 import { S3Client, PutObjectCommand, HeadBucketCommand } from "@aws-sdk/client-s3";
 import { lookup } from "mime-types";
 import { existsSync, readFileSync, mkdirSync, writeFileSync } from "fs";
 import { basename, extname } from "path";
 import { randomBytes } from "crypto";
+import { spawn } from "child_process";
 import * as p from "@clack/prompts";
 
 const CONFIG_PATH = `${process.env.HOME}/.config/easy-publish/config.json`;
@@ -145,11 +146,20 @@ async function setup(existingConfig?: Config | null): Promise<Config | null> {
   const success = await testConnection(config);
   
   if (!success) {
-    p.log.warning("Setup saved but connection test failed. Run 'publish --setup' to reconfigure.");
+    p.log.warning("Setup saved but connection test failed. Run 'easy-publish --setup' to reconfigure.");
   }
 
   p.outro(`Config saved to ${CONFIG_PATH}`);
   return config;
+}
+
+function copyToClipboard(text: string): void {
+  try {
+    const proc = spawn("pbcopy", [], { stdio: ["pipe", "ignore", "ignore"] });
+    proc.stdin?.write(text);
+    proc.stdin?.end();
+    console.log(`(copied)`);
+  } catch {}
 }
 
 async function publish(filePath: string) {
@@ -191,13 +201,7 @@ async function publish(filePath: string) {
   const url = `${publicUrl}/${key}`;
   
   console.log(url);
-  
-  try {
-    const proc = Bun.spawn(["pbcopy"], { stdin: "pipe" });
-    proc.stdin.write(url);
-    proc.stdin.end();
-    console.log(`(copied)`);
-  } catch {}
+  copyToClipboard(url);
 }
 
 const args = process.argv.slice(2);
@@ -207,21 +211,21 @@ if (args.length === 0 || args[0] === "--help" || args[0] === "-h" || args[0] ===
 Easy Publish - Upload files to the web instantly
 
 USAGE
-  publish <file>      Upload a file and get a public URL
-  publish --setup     Configure or reconfigure credentials
-  publish --test      Test connection to R2
-  publish --help      Show this help
+  easy-publish <file>      Upload a file and get a public URL
+  easy-publish --setup     Configure or reconfigure credentials
+  easy-publish --test      Test connection to R2
+  easy-publish --help      Show this help
 
 EXAMPLES
-  publish screenshot.png
-  publish document.pdf
-  publish index.html
+  easy-publish screenshot.png
+  easy-publish document.pdf
+  easy-publish index.html
 
 SETUP
   On first run, you'll be guided through an interactive setup.
   Your credentials are stored at: ~/.config/easy-publish/config.json
 
-  To reconfigure at any time, run: publish --setup
+  To reconfigure at any time, run: easy-publish --setup
 
 REQUIREMENTS
   - Cloudflare account with R2 Object Storage
@@ -239,7 +243,7 @@ if (args[0] === "--setup" || args[0] === "setup") {
 } else if (args[0] === "--test" || args[0] === "test") {
   const config = loadConfig();
   if (!isConfigValid(config)) {
-    console.error("Not configured. Run: publish --setup");
+    console.error("Not configured. Run: easy-publish --setup");
     process.exit(1);
   }
   const success = await testConnection(config);

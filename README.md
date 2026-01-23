@@ -2,6 +2,8 @@
 
 Publish files to the web instantly with a single command.
 
+![Demo](demo.gif)
+
 ## Why?
 
 I use coding agents to create interactive HTML pages instead of static markdown docs. When you can just say "make me a visualization of this data" and get a working HTML page, you need a fast way to share it. This tool lets me go from local file to public URL in one command.

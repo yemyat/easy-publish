@@ -1,5 +1,5 @@
 {
-  "name": "@yemyat/easy-publish",
+  "name": "easy-publish",
   "version": "1.0.0",
   "description": "Publish files to the web instantly with a single command",
   "author": "Ye Myat Min",
@@ -11,20 +11,22 @@
   "keywords": ["cli", "publish", "cloudflare", "r2", "static-hosting"],
   "type": "module",
   "bin": {
-    "publish": "./index.ts"
+    "easy-publish": "./dist/index.js"
   },
   "files": [
-    "index.ts"
+    "dist"
   ],
   "scripts": {
-    "build": "bun build ./index.ts --compile --outfile publish"
+    "build": "tsc",
+    "prepublishOnly": "npm run build"
   },
   "devDependencies": {
-    "@types/bun": "latest",
-    "@types/mime-types": "^2.1.4"
+    "@types/node": "^22.0.0",
+    "@types/mime-types": "^2.1.4",
+    "typescript": "^5.7.0"
   },
   "engines": {
-    "bun": ">=1.0.0"
+    "node": ">=18.0.0"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.940.0",
