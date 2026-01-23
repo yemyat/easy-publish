@@ -6,6 +6,8 @@ import { basename, extname } from "path";
 import { randomBytes } from "crypto";
 import { spawn } from "child_process";
 import * as p from "@clack/prompts";
+import { marked } from "marked";
+import { createHtmlTemplate } from "./template.js";
 
 const CONFIG_PATH = `${process.env.HOME}/.config/voop/config.json`;
 
@@ -162,7 +164,28 @@ function copyToClipboard(text: string): void {
   } catch {}
 }
 
-async function publish(filePath: string) {
+function convertMarkdownToHtml(markdown: string, title: string): string {
+  marked.setOptions({
+    gfm: true,
+    breaks: false,
+  });
+
+  const renderer = new marked.Renderer();
+  
+  renderer.code = ({ text, lang }) => {
+    if (lang === "mermaid") {
+      return `<pre class="mermaid">${text}</pre>`;
+    }
+    const langClass = lang ? ` class="language-${lang}"` : "";
+    const escaped = text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return `<pre><code${langClass}>${escaped}</code></pre>`;
+  };
+
+  const content = marked.parse(markdown, { renderer }) as string;
+  return createHtmlTemplate(title, content);
+}
+
+async function publish(filePath: string, raw: boolean = false) {
   let config = loadConfig();
   
   if (!isConfigValid(config)) {
@@ -181,12 +204,27 @@ async function publish(filePath: string) {
 
   const client = createS3Client(config);
 
-  const fileContent = readFileSync(filePath);
-  const ext = extname(filePath);
-  const baseName = basename(filePath, ext);
+  const ext = extname(filePath).toLowerCase();
+  const baseName = basename(filePath, extname(filePath));
   const shortId = randomBytes(4).toString("hex");
-  const key = `${baseName}-${shortId}${ext}`;
-  const contentType = lookup(filePath) || "application/octet-stream";
+  
+  const isMarkdown = ext === ".md" || ext === ".markdown";
+  const shouldConvert = isMarkdown && !raw;
+
+  let fileContent: Buffer | string;
+  let key: string;
+  let contentType: string;
+
+  if (shouldConvert) {
+    const markdown = readFileSync(filePath, "utf-8");
+    fileContent = convertMarkdownToHtml(markdown, baseName);
+    key = `${baseName}-${shortId}.html`;
+    contentType = "text/html; charset=utf-8";
+  } else {
+    fileContent = readFileSync(filePath);
+    key = `${baseName}-${shortId}${ext}`;
+    contentType = lookup(filePath) || "application/octet-stream";
+  }
 
   await client.send(
     new PutObjectCommand({
@@ -211,15 +249,22 @@ if (args.length === 0 || args[0] === "--help" || args[0] === "-h" || args[0] ===
 voop - Upload files to the web instantly
 
 USAGE
-  voop <file>      Upload a file and get a public URL
-  voop --setup     Configure or reconfigure credentials
-  voop --test      Test connection to R2
-  voop --help      Show this help
+  voop <file>           Upload a file and get a public URL
+  voop <file> --raw     Upload markdown without HTML conversion
+  voop --setup          Configure or reconfigure credentials
+  voop --test           Test connection to R2
+  voop --help           Show this help
+
+MARKDOWN
+  Markdown files (.md) are automatically converted to beautifully
+  rendered HTML pages with syntax highlighting and Mermaid support.
+  Use --raw to upload the original markdown file instead.
 
 EXAMPLES
   voop screenshot.png
+  voop README.md              Uploads as styled HTML
+  voop README.md --raw        Uploads as raw markdown
   voop document.pdf
-  voop index.html
 
 SETUP
   On first run, you'll be guided through an interactive setup.
@@ -249,5 +294,7 @@ if (args[0] === "--setup" || args[0] === "setup") {
   const success = await testConnection(config);
   process.exit(success ? 0 : 1);
 } else {
-  await publish(args[0]);
+  const raw = args.includes("--raw");
+  const filePath = args.find(arg => !arg.startsWith("--")) || args[0];
+  await publish(filePath, raw);
 }

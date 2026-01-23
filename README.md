@@ -8,7 +8,19 @@ Publish files to the web instantly with a single command.
 
 I use coding agents to create interactive HTML pages instead of static markdown docs. When you can just say "make me a visualization of this data" and get a working HTML page, you need a fast way to share it. This tool lets me go from local file to public URL in one command.
 
-**Markdown files get beautifully rendered too.** Tired of sharing `.md` files that people have to open in a text editor? voop automatically converts markdown to clean, styled HTML pages. Share docs with your team and they'll see properly formatted content — headers, code blocks, tables, and all — not raw markdown syntax.
+**Markdown files get beautifully rendered too.** Tired of sharing `.md` files that people have to open in a text editor? voop automatically converts markdown to styled HTML pages with:
+- Syntax highlighting for code blocks
+- Mermaid diagram rendering
+- Table of contents sidebar
+- Dark mode support
+- Clean typography
+
+Share docs with your team and they'll see properly formatted content, not raw markdown.
+
+| Raw Markdown | Rendered HTML |
+|:---:|:---:|
+| [![Raw](https://share.yemyat.com/voop-raw-version-d4fda207.png)](https://share.yemyat.com/example-9afa27ba.md) | [![Rendered](https://share.yemyat.com/voop-html-version-09b5b6c8.png)](https://share.yemyat.com/example-20a6d65b.html) |
+| `voop doc.md --raw` | `voop doc.md` |
 
 ## Alternatives
 
@@ -91,6 +103,8 @@ Config is stored at `~/.config/voop/config.json`.
 
 ```bash
 voop mypage.html      # Upload a file
+voop docs.md          # Markdown → styled HTML with ToC
+voop docs.md --raw    # Upload raw markdown (no conversion)
 voop --setup          # Reconfigure credentials
 voop --test           # Test R2 connection
 voop --help           # Show help
