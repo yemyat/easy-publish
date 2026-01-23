@@ -2,30 +2,42 @@
 Output demo.gif
 
 Set FontSize 16
-Set Width 800
-Set Height 400
+Set Width 900
+Set Height 500
 Set Theme "Catppuccin Mocha"
 
-Type "# voop - Upload files to Cloudflare R2"
+Type "# voop - Upload files to the web instantly"
 Enter
 Sleep 500ms
 
-Type "# Create a file and publish it"
+Type "# Upload any file"
+Enter
+Sleep 300ms
+
+Type "voop screenshot.png"
+Enter
+Sleep 2s
+
+Type "# Markdown files are auto-converted to styled HTML"
 Enter
 Sleep 500ms
 
-Type "echo 'Hello from voop!' > hello.txt"
+Type "cat example.md"
 Enter
-Sleep 500ms
+Sleep 1500ms
 
-Type "npx voop hello.txt"
+Type "voop example.md"
 Enter
-Sleep 3s
+Sleep 2500ms
 
-Type "# The URL is copied to clipboard!"
+Type "# Use --raw to keep original markdown"
+Enter
+Sleep 300ms
+
+Type "voop example.md --raw"
+Enter
+Sleep 2500ms
+
+Type "# Beautiful docs with syntax highlighting, Mermaid, and ToC!"
 Enter
 Sleep 1s
-
-Type "rm hello.txt"
-Enter
-Sleep 500ms
