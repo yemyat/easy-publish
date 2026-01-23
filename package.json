@@ -1,12 +1,12 @@
 {
-  "name": "easy-publish",
+  "name": "voop",
   "version": "0.1.0",
   "description": "Publish files to the web instantly with a single command using Coudflare R2",
   "author": "Ye Myat Min",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/yemyat/easy-publish"
+    "url": "https://github.com/yemyat/voop"
   },
   "keywords": [
     "cli",
@@ -17,7 +17,7 @@
   ],
   "type": "module",
   "bin": {
-    "easy-publish": "./dist/index.js"
+    "voop": "./dist/index.js"
   },
   "files": [
     "dist"

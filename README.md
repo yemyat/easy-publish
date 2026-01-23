@@ -1,4 +1,4 @@
-# easy-publish
+# voop
 
 Publish files to the web instantly with a single command.
 
@@ -18,7 +18,7 @@ I use coding agents to create interactive HTML pages instead of static markdown 
 | [Cloudflare Pages](https://pages.cloudflare.com) | Fast CDN | Requires git/project setup |
 | GitHub Pages | Free | Requires repo + git push |
 
-**Why easy-publish?**
+**Why voop?**
 - You own the infrastructure (your R2 bucket, your rules)
 - No account signup/login each time
 - No git workflow or project structure required
@@ -26,7 +26,7 @@ I use coding agents to create interactive HTML pages instead of static markdown 
 - Single file → single URL, nothing else
 
 ```bash
-publish index.html
+npx voop index.html
 # https://your-bucket.r2.dev/index-a1b2c3d4.html
 # (copied)
 ```
@@ -35,14 +35,15 @@ Uses Cloudflare R2 for storage with free egress and global CDN.
 
 ## Install
 
-Requires [Bun](https://bun.sh).
+```bash
+npx voop <file>
+```
+
+Or install globally:
 
 ```bash
-git clone https://github.com/yemyat/easy-publish.git
-cd easy-publish
-bun install
-bun run build
-sudo mv publish /usr/local/bin/
+npm install -g voop
+voop <file>
 ```
 
 ## Setup
@@ -50,7 +51,7 @@ sudo mv publish /usr/local/bin/
 On first run, you'll be guided through an interactive setup wizard:
 
 ```bash
-publish myfile.html
+npx voop myfile.html
 # No configuration found. Let's set things up first.
 # → Prompts for credentials...
 # → Tests connection...
@@ -69,15 +70,15 @@ The wizard will ask for:
 - Bucket name
 - Public URL (e.g., `https://pub-xxx.r2.dev`)
 
-Config is stored at `~/.config/easy-publish/config.json`.
+Config is stored at `~/.config/voop/config.json`.
 
 ## Usage
 
 ```bash
-publish mypage.html      # Upload a file
-publish --setup          # Reconfigure credentials
-publish --test           # Test R2 connection
-publish --help           # Show help
+voop mypage.html      # Upload a file
+voop --setup          # Reconfigure credentials
+voop --test           # Test R2 connection
+voop --help           # Show help
 ```
 
 Each file gets a unique URL with a random suffix to avoid conflicts.

@@ -7,7 +7,7 @@
 
 ## Architecture
 Single-file CLI (`index.ts`) that uploads files to Cloudflare R2 via S3 API.
-Config stored at `~/.config/easy-publish/config.json`.
+Config stored at `~/.config/voop/config.json`.
 
 ## Code Style
 - TypeScript with Bun runtime

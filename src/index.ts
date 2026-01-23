@@ -7,7 +7,7 @@ import { randomBytes } from "crypto";
 import { spawn } from "child_process";
 import * as p from "@clack/prompts";
 
-const CONFIG_PATH = `${process.env.HOME}/.config/easy-publish/config.json`;
+const CONFIG_PATH = `${process.env.HOME}/.config/voop/config.json`;
 
 interface Config {
   accountId: string;
@@ -73,7 +73,7 @@ async function testConnection(config: Config): Promise<boolean> {
 }
 
 async function setup(existingConfig?: Config | null): Promise<Config | null> {
-  p.intro("Easy Publish Setup");
+  p.intro("voop Setup");
 
   p.note(
     `Before continuing, you'll need:\n` +
@@ -146,7 +146,7 @@ async function setup(existingConfig?: Config | null): Promise<Config | null> {
   const success = await testConnection(config);
   
   if (!success) {
-    p.log.warning("Setup saved but connection test failed. Run 'easy-publish --setup' to reconfigure.");
+    p.log.warning("Setup saved but connection test failed. Run 'voop --setup' to reconfigure.");
   }
 
   p.outro(`Config saved to ${CONFIG_PATH}`);
@@ -208,24 +208,24 @@ const args = process.argv.slice(2);
 
 if (args.length === 0 || args[0] === "--help" || args[0] === "-h" || args[0] === "help") {
   console.log(`
-Easy Publish - Upload files to the web instantly
+voop - Upload files to the web instantly
 
 USAGE
-  easy-publish <file>      Upload a file and get a public URL
-  easy-publish --setup     Configure or reconfigure credentials
-  easy-publish --test      Test connection to R2
-  easy-publish --help      Show this help
+  voop <file>      Upload a file and get a public URL
+  voop --setup     Configure or reconfigure credentials
+  voop --test      Test connection to R2
+  voop --help      Show this help
 
 EXAMPLES
-  easy-publish screenshot.png
-  easy-publish document.pdf
-  easy-publish index.html
+  voop screenshot.png
+  voop document.pdf
+  voop index.html
 
 SETUP
   On first run, you'll be guided through an interactive setup.
-  Your credentials are stored at: ~/.config/easy-publish/config.json
+  Your credentials are stored at: ~/.config/voop/config.json
 
-  To reconfigure at any time, run: easy-publish --setup
+  To reconfigure at any time, run: voop --setup
 
 REQUIREMENTS
   - Cloudflare account with R2 Object Storage
@@ -243,7 +243,7 @@ if (args[0] === "--setup" || args[0] === "setup") {
 } else if (args[0] === "--test" || args[0] === "test") {
   const config = loadConfig();
   if (!isConfigValid(config)) {
-    console.error("Not configured. Run: easy-publish --setup");
+    console.error("Not configured. Run: voop --setup");
     process.exit(1);
   }
   const success = await testConnection(config);

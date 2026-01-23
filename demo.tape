@@ -1,4 +1,4 @@
-# VHS Demo for Easy Publish
+# VHS Demo for voop
 Output demo.gif
 
 Set FontSize 16
@@ -6,7 +6,7 @@ Set Width 800
 Set Height 400
 Set Theme "Catppuccin Mocha"
 
-Type "# Easy Publish - Upload files to Cloudflare R2"
+Type "# voop - Upload files to Cloudflare R2"
 Enter
 Sleep 500ms
 
@@ -14,11 +14,11 @@ Type "# Create a file and publish it"
 Enter
 Sleep 500ms
 
-Type "echo 'Hello from Easy Publish!' > hello.txt"
+Type "echo 'Hello from voop!' > hello.txt"
 Enter
 Sleep 500ms
 
-Type "npx easy-publish hello.txt"
+Type "npx voop hello.txt"
 Enter
 Sleep 3s
 
