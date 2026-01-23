@@ -35,15 +35,20 @@ Uses Cloudflare R2 for storage with free egress and global CDN.
 
 ## Install
 
+Run directly without installing:
+
 ```bash
 npx voop <file>
+# or
+bunx voop <file>
 ```
 
 Or install globally:
 
 ```bash
 npm install -g voop
-voop <file>
+# or
+bun install -g voop
 ```
 
 ## Setup
