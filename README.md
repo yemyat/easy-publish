@@ -8,6 +8,8 @@ Publish files to the web instantly with a single command.
 
 I use coding agents to create interactive HTML pages instead of static markdown docs. When you can just say "make me a visualization of this data" and get a working HTML page, you need a fast way to share it. This tool lets me go from local file to public URL in one command.
 
+**Markdown files get beautifully rendered too.** Tired of sharing `.md` files that people have to open in a text editor? voop automatically converts markdown to clean, styled HTML pages. Share docs with your team and they'll see properly formatted content — headers, code blocks, tables, and all — not raw markdown syntax.
+
 ## Alternatives
 
 | Tool | Pros | Cons |
