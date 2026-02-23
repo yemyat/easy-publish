@@ -4,7 +4,7 @@ import { lookup } from "mime-types";
 import { existsSync, readFileSync, mkdirSync, writeFileSync } from "fs";
 import { basename, extname } from "path";
 import { randomBytes } from "crypto";
-import { spawn } from "child_process";
+import { spawnSync } from "child_process";
 import * as p from "@clack/prompts";
 import { marked } from "marked";
 import { createHtmlTemplate } from "./template.js";
@@ -163,9 +163,8 @@ function copyToClipboard(text: string): void {
   const args = cmd === "xclip" ? ["-selection", "clipboard"] : [];
 
   try {
-    const proc = spawn(cmd, args, { stdio: ["pipe", "ignore", "ignore"] });
-    proc.stdin?.write(text);
-    proc.stdin?.end();
+    const result = spawnSync(cmd, args, { input: text, stdio: ["pipe", "ignore", "ignore"] });
+    if (result.error) return;
     console.log(`(copied)`);
   } catch {}
 }
