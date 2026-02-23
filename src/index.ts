@@ -156,8 +156,14 @@ async function setup(existingConfig?: Config | null): Promise<Config | null> {
 }
 
 function copyToClipboard(text: string): void {
+  const platform = process.platform;
+  const cmd = platform === "darwin" ? "pbcopy"
+    : platform === "win32" ? "clip"
+    : "xclip";
+  const args = cmd === "xclip" ? ["-selection", "clipboard"] : [];
+
   try {
-    const proc = spawn("pbcopy", [], { stdio: ["pipe", "ignore", "ignore"] });
+    const proc = spawn(cmd, args, { stdio: ["pipe", "ignore", "ignore"] });
     proc.stdin?.write(text);
     proc.stdin?.end();
     console.log(`(copied)`);

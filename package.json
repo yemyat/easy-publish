@@ -1,6 +1,6 @@
 {
   "name": "voop",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Publish files to the web instantly with a single command using Coudflare R2",
   "author": "Ye Myat Min",
   "license": "MIT",
